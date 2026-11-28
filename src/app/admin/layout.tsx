@@ -10,7 +10,7 @@ export default async function AdminLayout({ children }: {
     children: React.ReactNode,
 }) {
 
-    const projects = await getProjects();
+    const projects = await getProjects().catch(() => [] as Awaited<ReturnType<typeof getProjects>>);
 
     return (
         <main className="grid grid-cols-[_1fr_2fr] bg-white min-h-screen">

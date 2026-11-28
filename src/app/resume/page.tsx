@@ -1,10 +1,6 @@
-import { getResumeData } from "@/services/resume";
-import ResumePage from "./form";
+import { redirect } from 'next/navigation';
 
-export default async function GenerateResume() {
-    const resume = await getResumeData()
-
-    return (
-        <ResumePage experiences={resume.experience} projects={resume.projects} skills={resume.skills} />
-    )
+/** Resume generator is not part of the v1 redesign. */
+export default function ResumePage() {
+  redirect('/');
 }
