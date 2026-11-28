@@ -1,15 +1,17 @@
 # Fortune Alebiosu — Portfolio
 
-Static portfolio site for [fortunealebiosu.dev](https://fortunealebiosu.dev).
+Next.js (App Router) portfolio for [fortunealebiosu.dev](https://fortunealebiosu.dev).
 
-No build step. Open `index.html` locally or serve the repo root:
+The approved v1 redesign is implemented as React components under `src/components/portfolio/`, with styles in `src/app/portfolio.css` and assets in `public/assets/`.
 
 ```bash
-python3 -m http.server 4173
+npm install
+npm run dev
 ```
 
-Then visit `http://localhost:4173`.
+Production build:
 
-## Deploy
-
-Linked Vercel project serves this as a static site via `vercel.json` (`framework: null`). Production domain and Vercel settings are owned by Fortune — do not change them from this repo without approval.
+```bash
+npm run build
+npm start
+```

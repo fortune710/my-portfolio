@@ -1,0 +1,4 @@
+/* Keep Tailwind utilities for secondary routes (admin, etc).
+   Omit @tailwind base so Preflight does not override portfolio.css. */
+@tailwind components;
+@tailwind utilities;
