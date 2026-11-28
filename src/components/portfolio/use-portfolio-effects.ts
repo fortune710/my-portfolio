@@ -318,7 +318,7 @@ export function usePortfolioEffects() {
         hint: 'Project · 2024 · web',
         glyph: '№',
         kw: 'documents id expiry qr project',
-        run: () => openUrl('https://docguard.fortunethedev.co'),
+        run: () => openUrl('https://docguard.fortunealebiosu.dev'),
       },
       ...WRITING.map((w) => ({
         g: 'Writing',

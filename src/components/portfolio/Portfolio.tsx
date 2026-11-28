@@ -55,7 +55,7 @@ export default function Portfolio() {
         <p className="lede">
           Fullstack, product-minded. I take ideas from first sketch to shipped, on web and mobile, with AI where it earns its place.
           Now: <a href="https://trace.fortunealebiosu.dev" className="ink">Trace</a>, a pre-launch review by specialist AI reviewers.
-          Before it: <a href="https://www.usedeft.app/" className="ink">Deft</a>, <a href="https://apps.apple.com/us/app/keepsafe-private-ai-diary/id6757870120" className="ink">Keepsafe</a>, <a href="https://getsonder.vercel.app" className="ink">Sonder</a> and <a href="https://docguard.fortunethedev.co" className="ink">DocGuard</a>.
+          Before it: <a href="https://www.usedeft.app/" className="ink">Deft</a>, <a href="https://apps.apple.com/us/app/keepsafe-private-ai-diary/id6757870120" className="ink">Keepsafe</a>, <a href="https://getsonder.vercel.app" className="ink">Sonder</a> and <a href="https://docguard.fortunealebiosu.dev" className="ink">DocGuard</a>.
         </p>
         <div className="hero-ctas">
           <a className="btn btn-primary" href="https://trace.fortunealebiosu.dev">Open Trace <span aria-hidden="true">↗</span></a>
@@ -192,7 +192,7 @@ export default function Portfolio() {
             </a>
           </li>
           <li className="proof reveal" style={{'--tilt': '2deg'} as React.CSSProperties}>
-            <a href="https://docguard.fortunethedev.co" className="proof-link">
+            <a href="https://docguard.fortunealebiosu.dev" className="proof-link">
               <span className="proof-plate plate">
                 <img className="pos-c" src="/assets/docguard.webp" width="1200" height="750" alt="DocGuard product mockup: two phones showing a National ID under My Cards, and an Inbox of driver’s license renewal reminders." loading="lazy" decoding="async" />
               </span>
