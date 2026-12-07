@@ -46,8 +46,12 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /* Match page chrome so overscroll / status-bar regions never flash another color. */
+  background: var(--bg);
   /* Ticket crop marks sit slightly outside their box; clip so they cannot
-     widen the viewport and throw off sticky + safe-area positioning on mobile. */
+     widen the viewport and throw off sticky + safe-area positioning on mobile.
+     Prefer clip (does not create a scroll container) over hidden, which breaks
+     sticky on iOS Safari. */
   overflow-x: clip;
 }
 body {
@@ -97,20 +101,13 @@ kbd { font-family: var(--font-mono); font-size: .78em; }
 }
 .telemetry b { font-weight: 500; color: var(--ink); margin-right: 2px; }
 
-/* In-flow spacer for the iOS status-bar region (0px on desktop / non-notch).
-   A fixed ::after paints over any scrolled content that would otherwise show
-   above the sticky header under the status bar. */
+/* Opaque status-bar pad for notched iPhones (0px tall on desktop / non-notch).
+   Sticky (not fixed): stays pinned under the system status bar while content
+   scrolls, without relying on position:fixed compositing under iOS Safari /
+   Brave (WebKit). */
 .safe-top {
-  height: env(safe-area-inset-top, 0px);
-  background: var(--bg);
-  pointer-events: none;
-}
-.safe-top::after {
-  content: "";
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
   z-index: 60;
   height: env(safe-area-inset-top, 0px);
   background: var(--bg);
@@ -120,7 +117,7 @@ kbd { font-family: var(--font-mono); font-size: .78em; }
 /* ---------- Header ---------- */
 .site-head {
   position: sticky;
-  /* Sit just below the fixed safe-area pad. */
+  /* Sit just below the sticky safe-area pad. */
   top: env(safe-area-inset-top, 0px);
   z-index: 50;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
@@ -129,6 +126,10 @@ kbd { font-family: var(--font-mono); font-size: .78em; }
   backdrop-filter: saturate(1.2) blur(10px);
   -webkit-backdrop-filter: saturate(1.2) blur(10px);
   border-bottom: 1px solid transparent;
+  /* Belt-and-suspenders: paint an opaque strip into the safe-area above the
+     translucent header so list content cannot show through if the pad and
+     header ever separate during rubber-band overscroll. */
+  box-shadow: 0 calc(-1 * env(safe-area-inset-top, 0px)) 0 0 var(--bg);
 }
 .site-head.scrolled { border-bottom-color: var(--line); }
 .mark { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; justify-self: start; padding: 2px 6px 2px 0; }
