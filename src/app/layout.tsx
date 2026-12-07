@@ -34,7 +34,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#151412',
+  // Needed so env(safe-area-inset-*) is non-zero on notched iPhones.
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#EDE8DD' },
+    { media: '(prefers-color-scheme: dark)', color: '#151412' },
+  ],
 };
 
 const themeBoot = `

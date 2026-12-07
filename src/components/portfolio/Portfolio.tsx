@@ -2,15 +2,23 @@
 
 import type React from 'react';
 
+import type { WritingPost } from '@/utils/hashnode';
+import { HASHNODE_HOME } from '@/utils/hashnode';
+
+import WritingList from './WritingList';
 import { usePortfolioEffects } from './use-portfolio-effects';
 
-export default function Portfolio() {
-  usePortfolioEffects();
+export default function Portfolio({ writing }: { writing: WritingPost[] }) {
+  usePortfolioEffects(writing);
 
   return (
     <>
 
     <a className="skip" href="#main">Skip to content</a>
+
+    {/* Fills the notch/status-bar inset under viewport-fit=cover so list content
+        cannot paint above the sticky header. Height is 0 when the inset is 0. */}
+    <div className="safe-top" aria-hidden="true"></div>
 
     {/* Telemetry strip: only true, observable facts (clock, viewport, motion pref, theme). No fake counters. */}
     <div className="telemetry" aria-label="Site status">
@@ -279,8 +287,8 @@ export default function Portfolio() {
           <h2 id="writing-title">Notes for newer developers</h2>
           <p className="section-note">Short, plain-language explainers on the web stack. Published on Hashnode.</p>
         </header>
-        <ol className="index" role="list" id="writing-list">{/* rendered from data in main.js */}</ol>
-        <a className="more-link mono" href="https://fortunethedev.hashnode.dev/">All posts on Hashnode ↗</a>
+        <WritingList posts={writing} />
+        <a className="more-link mono" href={HASHNODE_HOME}>All posts on Hashnode ↗</a>
       </section>
 
       {/* ABOUT */}
@@ -293,7 +301,7 @@ export default function Portfolio() {
                   <div className="about-copy">
             <p className="big">I like taking an idea all the way to something people can actually use.</p>
             <p>I’m a fullstack engineer, currently in graduate school, building web and mobile applications with React, TypeScript, Python and Java. I’m an AWS Certified Developer.</p>
-            <p>Recent work has been a mix of products and the problems behind them. For <a href="https://www.usedeft.app/" className="ink">Deft</a>, I built an <a href="https://fortunethedev.hashnode.dev/hitt-ai-agent" className="ink">agentic onboarding form</a> that takes a creator’s niche idea and fleshes it out with follow-up questions. A <a href="https://fortunethedev.hashnode.dev/building-notifications" className="ink">notification system</a> I thought would take a weekend turned into queues, retries, caching and device permissions. This summer, as a football fan, I built a 2026 World Cup visualization: a data pipeline that became a <a href="https://fortunethedev.hashnode.dev/fifa-wc-docker-setup" className="ink">multi-container setup</a>, a maze-like knockout bracket you can simulate, and a player dashboard on Postgres and FastAPI.</p>
+            <p>Recent work has been a mix of products and the problems behind them. For <a href="https://www.usedeft.app/" className="ink">Deft</a>, I built an <a href="https://fortunethedev.hashnode.dev/hitt-ai-agent" className="ink">agentic onboarding form</a> that takes a creator’s niche idea and fleshes it out with follow-up questions. A <a href="https://fortunethedev.hashnode.dev/building-notifications" className="ink">notification system</a> I thought would take a weekend turned into queues, retries, caching and device permissions. This summer, as a football fan, I built a <a href="https://golazolive.vercel.app" className="ink">2026 World Cup visualization</a> (<a href="https://github.com/fortune710/world-cup-dashboard" className="ink">source</a>): a data pipeline that became a <a href="https://fortunethedev.hashnode.dev/fifa-wc-docker-setup" className="ink">multi-container setup</a>, a maze-like knockout bracket you can simulate, and a player dashboard on Postgres and FastAPI.</p>
             <p>At Adept I worked across the stack: React and TypeScript interfaces, Java APIs on microservices, and Python agentic workflows using LLMs and RAG. I’ve also led hackathon projects like Sonder and EventScout, including the data pipelines and performance work behind them.</p>
             <p>I care about clean architecture, reusable components, and systems that are fast without giving up how they feel. I also write beginner-friendly explainers on the stack I use every day.</p>
           </div>
