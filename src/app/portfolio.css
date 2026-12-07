@@ -87,7 +87,7 @@ kbd { font-family: var(--font-mono); font-size: .78em; }
 /* ---------- Telemetry ---------- */
 .telemetry {
   display: flex; gap: 6px; flex-wrap: wrap;
-  padding: 8px clamp(16px, 4vw, 32px) 0;
+  padding: 8px calc(clamp(16px, 4vw, 32px) + env(safe-area-inset-right, 0px)) 0 calc(clamp(16px, 4vw, 32px) + env(safe-area-inset-left, 0px));
   font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
   color: var(--muted);
 }
@@ -124,7 +124,7 @@ kbd { font-family: var(--font-mono); font-size: .78em; }
   top: env(safe-area-inset-top, 0px);
   z-index: 50;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
-  padding: 14px clamp(16px, 4vw, 32px);
+  padding: 14px calc(clamp(16px, 4vw, 32px) + env(safe-area-inset-right, 0px)) 14px calc(clamp(16px, 4vw, 32px) + env(safe-area-inset-left, 0px));
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   backdrop-filter: saturate(1.2) blur(10px);
   -webkit-backdrop-filter: saturate(1.2) blur(10px);
@@ -161,7 +161,7 @@ kbd { font-family: var(--font-mono); font-size: .78em; }
 [data-theme="dark"] .i-moon, [data-theme="light"] .i-sun { display: none; }
 
 /* ---------- Layout ---------- */
-main { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+main { max-width: var(--maxw); margin: 0 auto; padding: 0 calc(clamp(16px, 4vw, 32px) + env(safe-area-inset-right, 0px)) 0 calc(clamp(16px, 4vw, 32px) + env(safe-area-inset-left, 0px)); }
 .section { padding: clamp(64px, 10vw, 120px) 0 0; scroll-margin-top: calc(72px + env(safe-area-inset-top, 0px)); }
 .section-head { margin-bottom: 32px; max-width: 760px; }
 .eyebrow { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; color: var(--muted); }
@@ -287,7 +287,8 @@ a.ink, .about-copy a, .feature-copy p a {
 /* ---------- Work: experience ledger ---------- */
 .subhead {
   display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
-  margin: 0 0 4px; padding-bottom: 12px; border-bottom: 1px solid var(--line-2); scroll-margin-top: 80px;
+  margin: 0 0 4px; padding-bottom: 12px; border-bottom: 1px solid var(--line-2);
+  scroll-margin-top: calc(80px + env(safe-area-inset-top, 0px));
 }
 .subhead h3 { margin: 0; font-size: clamp(22px, 2.4vw, 28px); font-weight: 650; letter-spacing: -.02em; }
 .subhead .mono { font-size: 12px; text-transform: uppercase; color: var(--muted); }
@@ -484,7 +485,8 @@ a.ink, .about-copy a, .feature-copy p a {
 .socials a:hover { color: var(--ink); background-size: 100% 1px; }
 
 .site-foot {
-  max-width: var(--maxw); margin: 64px auto 0; padding: 20px clamp(16px, 4vw, 32px) 32px;
+  max-width: var(--maxw); margin: 64px auto 0;
+  padding: 20px calc(clamp(16px, 4vw, 32px) + env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) calc(clamp(16px, 4vw, 32px) + env(safe-area-inset-left, 0px));
   border-top: 1px solid var(--line);
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
   font-size: 12px; color: var(--muted);

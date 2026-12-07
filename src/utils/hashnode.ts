@@ -124,9 +124,17 @@ function slugFromUrl(url: string): string {
 }
 
 function resolveImage(slug: string, coverUrl?: string | null): string {
-  if (LOCAL_THUMBS[slug]) return LOCAL_THUMBS[slug];
+  if (Object.prototype.hasOwnProperty.call(LOCAL_THUMBS, slug)) {
+    return LOCAL_THUMBS[slug];
+  }
   if (coverUrl) return coverUrl;
   return '';
+}
+
+const FETCH_TIMEOUT_MS = 8_000;
+
+function withTimeoutSignal(): AbortSignal {
+  return AbortSignal.timeout(FETCH_TIMEOUT_MS);
 }
 
 function truncateSubtitle(text: string, max = 110): string {
@@ -159,6 +167,7 @@ async function fetchFromGraphQL(first: number): Promise<WritingPost[] | null> {
         query: PUBLICATION_QUERY,
         variables: { host: HASHNODE_HOST, first },
       }),
+      signal: withTimeoutSignal(),
       next: { revalidate: REVALIDATE_SECONDS, tags: ['articles'] },
       redirect: 'manual',
     });
@@ -219,6 +228,7 @@ async function fetchFromRss(limit: number): Promise<WritingPost[] | null> {
         Accept: 'application/rss+xml, application/xml, text/xml',
         'User-Agent': 'fortunealebiosu.dev-portfolio/1.0',
       },
+      signal: withTimeoutSignal(),
       next: { revalidate: REVALIDATE_SECONDS, tags: ['articles'] },
     });
     if (!response.ok) return null;

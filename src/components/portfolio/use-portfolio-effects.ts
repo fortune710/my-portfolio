@@ -51,8 +51,8 @@ export function usePortfolioEffects(writing: WritingPost[] = []) {
         'aria-label',
         t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
       );
-      const meta = $('meta[name="theme-color"]');
-      meta?.setAttribute('content', t === 'dark' ? '#151412' : '#EDE8DD');
+      const color = t === 'dark' ? '#151412' : '#EDE8DD';
+      $$('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', color));
       const tt = $('#t-theme');
       if (tt) tt.textContent = t.toUpperCase();
     }
