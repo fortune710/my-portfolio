@@ -16,8 +16,7 @@ export default function Portfolio({ writing }: { writing: WritingPost[] }) {
 
     <a className="skip" href="#main">Skip to content</a>
 
-    {/* Fills the notch/status-bar inset under viewport-fit=cover so list content
-        cannot paint above the sticky header. Height is 0 when the inset is 0. */}
+    {/* Sticky opaque pad for the iOS status-bar inset (0px when inset is 0). */}
     <div className="safe-top" aria-hidden="true"></div>
 
     {/* Telemetry strip: only true, observable facts (clock, viewport, motion pref, theme). No fake counters. */}
