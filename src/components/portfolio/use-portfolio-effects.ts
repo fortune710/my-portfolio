@@ -2,19 +2,9 @@
 
 import { useEffect } from 'react';
 
-const EMAIL = 'contact@fortunealebiosu.dev';
+import type { WritingPost } from '@/utils/hashnode';
 
-const WRITING = [
-  { t: 'WTF are Sitemaps??', d: 'Why should we care about sitemaps', r: 3, i: 'sitemaps', u: 'https://fortunethedev.hashnode.dev/wtf-are-sitemaps' },
-  { t: 'A Beginner’s Guide to Terraform', d: 'How I switched from AWS to GCP in a matter of minutes', r: 4, i: 'terraform', u: 'https://fortunethedev.hashnode.dev/terraform-for-beginners' },
-  { t: 'Making Caching Efficient', d: 'How to make the most out of caching', r: 3, i: 'caching-efficient', u: 'https://fortunethedev.hashnode.dev/making-caching-efficient' },
-  { t: 'What Exactly Is Caching?', d: 'Maybe you need it, maybe you don’t', r: 4, i: 'what-is-caching', u: 'https://fortunethedev.hashnode.dev/what-exactly-is-caching' },
-  { t: 'React Best Practices, Part 2', d: 'More habits to make you the best React dev you can be', r: 5, i: 'react-bp-2', u: 'https://fortunethedev.hashnode.dev/react-best-practices-2' },
-  { t: 'Basics of Authentication', d: 'What exactly is authentication?', r: 3, i: 'auth', u: 'https://fortunethedev.hashnode.dev/basics-of-authentication' },
-  { t: 'React Best Practices', d: 'Habits to make you the best React dev you can be', r: 4, i: 'react-bp', u: 'https://fortunethedev.hashnode.dev/react-best-practices' },
-  { t: 'Level Up Your TS Game with Utility Types', d: 'TypeScript’s built-in helpers, explained', r: 3, i: 'utility-types', u: 'https://fortunethedev.hashnode.dev/utility-types-ts' },
-  { t: 'React Components: The Right Way?', d: 'Writing more readable React components', r: 3, i: 'react-components', u: 'https://fortunethedev.hashnode.dev/react-components-the-right-way' },
-] as const;
+const EMAIL = 'contact@fortunealebiosu.dev';
 
 type Command = {
   g: string;
@@ -26,7 +16,7 @@ type Command = {
 };
 
 /** Ports the approved portfolio-v1 main.js behavior into the Next.js client tree. */
-export function usePortfolioEffects() {
+export function usePortfolioEffects(writing: WritingPost[] = []) {
   useEffect(() => {
     const $ = <T extends Element = Element>(s: string, el: ParentNode = document) =>
       el.querySelector(s) as T | null;
@@ -36,33 +26,6 @@ export function usePortfolioEffects() {
     const root = document.documentElement;
     const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
     const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
-
-    const list = $('#writing-list');
-    if (list) {
-      const num = (i: number) => String(i + 1).padStart(2, '0');
-      list.innerHTML = WRITING.map(
-        (w, i) => `
-      <li class="reveal"><a href="${w.u}">
-        <span class="thumb${w.i ? '' : ' thumb-fallback'}" data-n="${num(i)}">${
-          w.i
-            ? `<img src="/assets/writing/${w.i}.webp" width="480" height="300" alt="" loading="lazy" decoding="async">`
-            : ''
-        }<span class="thumb-n mono">${num(i)}</span></span>
-        <span class="t">${w.t}<span class="d">${w.d}</span></span>
-        <span class="r">${w.r} min <span aria-hidden="true">↗</span></span>
-      </a></li>`
-      ).join('');
-      $$<HTMLImageElement>('.thumb img', list).forEach((img) =>
-        img.addEventListener(
-          'error',
-          () => {
-            img.parentElement?.classList.add('thumb-fallback');
-            img.remove();
-          },
-          { once: true }
-        )
-      );
-    }
 
     const toastEl = $('#toast');
     let toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -88,8 +51,8 @@ export function usePortfolioEffects() {
         'aria-label',
         t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
       );
-      const meta = $('meta[name="theme-color"]');
-      meta?.setAttribute('content', t === 'dark' ? '#151412' : '#EDE8DD');
+      const color = t === 'dark' ? '#151412' : '#EDE8DD';
+      $$('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', color));
       const tt = $('#t-theme');
       if (tt) tt.textContent = t.toUpperCase();
     }
@@ -320,13 +283,13 @@ export function usePortfolioEffects() {
         kw: 'documents id expiry qr project',
         run: () => openUrl('https://docguard.fortunealebiosu.dev'),
       },
-      ...WRITING.map((w) => ({
+      ...writing.map((w) => ({
         g: 'Writing',
-        label: w.t,
-        hint: `${w.r} min read`,
+        label: w.title,
+        hint: `${w.readTimeInMinutes} min read`,
         glyph: '¶',
-        kw: w.d,
-        run: () => openUrl(w.u),
+        kw: w.subtitle,
+        run: () => openUrl(w.url),
       })),
       {
         g: 'Elsewhere',
@@ -668,5 +631,5 @@ export function usePortfolioEffects() {
       document.removeEventListener('keydown', onDocKey);
       tiltCleanups.forEach((fn) => fn());
     };
-  }, []);
+  }, [writing]);
 }
