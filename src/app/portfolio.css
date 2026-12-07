@@ -43,7 +43,13 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  /* Ticket crop marks sit slightly outside their box; clip so they cannot
+     widen the viewport and throw off sticky + safe-area positioning on mobile. */
+  overflow-x: clip;
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -54,6 +60,7 @@ body {
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 /* Paper grain: SVG noise layer. Static by default; subtly stepped only when motion is allowed (.js-motion). */
 body::before {
@@ -90,12 +97,21 @@ kbd { font-family: var(--font-mono); font-size: .78em; }
 }
 .telemetry b { font-weight: 500; color: var(--ink); margin-right: 2px; }
 
-/* Opaque sticky pad for the iOS status-bar region (0px on desktop / non-notch).
-   Keeps scrolled page content from showing through above .site-head. */
+/* In-flow spacer for the iOS status-bar region (0px on desktop / non-notch).
+   A fixed ::after paints over any scrolled content that would otherwise show
+   above the sticky header under the status bar. */
 .safe-top {
-  position: sticky;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  pointer-events: none;
+}
+.safe-top::after {
+  content: "";
+  position: fixed;
   top: 0;
-  z-index: 51;
+  left: 0;
+  right: 0;
+  z-index: 60;
   height: env(safe-area-inset-top, 0px);
   background: var(--bg);
   pointer-events: none;
@@ -104,7 +120,7 @@ kbd { font-family: var(--font-mono); font-size: .78em; }
 /* ---------- Header ---------- */
 .site-head {
   position: sticky;
-  /* Sit just below the safe-top pad when both are stuck. */
+  /* Sit just below the fixed safe-area pad. */
   top: env(safe-area-inset-top, 0px);
   z-index: 50;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
