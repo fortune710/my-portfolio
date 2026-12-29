@@ -25,6 +25,7 @@ Only these collections are read/written by this app (prefixed to coexist safely 
 - `portfolio_site` — singleton `_id: "main"` (hero, Trace/now, about, contact, artists)
 - `portfolio_experience` — job rows keyed by `id`
 - `portfolio_projects` — project cards keyed by `id` / `slug`
+- `portfolio_meta` — operational markers (e.g. `_id: "bootstrap_seed"` for the one-time production auto-seed)
 
 Unrelated collections are left alone. Stack marks stay in code (`StackBin`) because they are large inline SVGs.
 
@@ -75,9 +76,32 @@ Firebase was removed entirely. Firestore/Storage backed the old unprotected admi
 
 Homepage uses Next.js ISR (`revalidate = 3600`) plus `unstable_cache` tagged `portfolio-content`. Admin writes call `revalidateTag` / `revalidatePath` so edits refresh the prerendered output without waiting for the visitor’s browser to hit MongoDB.
 
-## Seed script
+## Production auto-seed (once after merge)
 
-Idempotent upsert of the current static site content + optional R2 media upload:
+`npm run build` runs `scripts/auto-seed-once.ts` **before** `next build`. That script is the only automatic seed path.
+
+| Guard | Behavior |
+| --- | --- |
+| `VERCEL_ENV=production` | Required. Preview deploys, local `npm run build`, and non-Vercel builds skip entirely. |
+| `MONGO_URI` + full R2 set | If either is missing, the script logs and exits 0 **without** marking done, so a later production deploy can still seed. |
+| Durable lock | `portfolio_meta` / `_id: bootstrap_seed`. Status `completed` → never re-seed (admin edits stay intact). Concurrent deploys see `running` and skip. Failed / stale locks can be retried. |
+| Failures | Seed errors are logged and the lock is marked `failed`; the build always continues so the site still deploys (static fallback if collections are empty). |
+| Homepage | Because seed runs **before** `next build`, the production SSG pass reads Mongo and prerenders seeded content instead of the static fallback. |
+| Escape hatch | Set `SKIP_AUTO_SEED=1` on the Vercel project to disable auto-seed without code changes. |
+
+**Before merging this PR**, ensure Production env on the Vercel project already has:
+
+- `MONGO_URI` (and optionally `MONGODB_DB`)
+- `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL`
+- `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` (for `/admin` after go-live)
+
+Those variables are reused as-is at build time — no need to copy secrets into GitHub Actions or elsewhere. Mark them available for **Production** builds (Vercel’s default). Preview can keep the same vars for admin testing; auto-seed still will not run there.
+
+After a successful production seed, later deploys skip seeding and leave `portfolio_*` data alone. Use the manual CLI only for local/scratch databases or intentional re-upserts.
+
+## Manual seed script
+
+Idempotent upsert of the current static site content + optional R2 media upload (does **not** write the production `bootstrap_seed` lock):
 
 ```bash
 # Safe: prints planned writes, touches nothing
@@ -90,4 +114,4 @@ npm run seed:portfolio
 npm run seed:portfolio -- --skip-media
 ```
 
-**Do not run the write modes against production until you are ready.** Prefer a scratch database URI locally. Re-running upserts by `id` / `_id` and skips R2 keys that already exist, so it will not duplicate documents or objects.
+Prefer a scratch database URI locally. Re-running upserts by `id` / `_id` and skips R2 keys that already exist, so it will not duplicate documents or objects.

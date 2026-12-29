@@ -4,11 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "tsx scripts/auto-seed-once.ts && next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/lib/**/*.test.ts",
+    "test": "tsx --test src/lib/**/*.test.ts scripts/lib/**/*.test.ts scripts/auto-seed-once.test.ts",
     "seed:portfolio": "tsx scripts/seed-portfolio.ts"
   },
   "dependencies": {

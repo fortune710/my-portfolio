@@ -2,7 +2,7 @@
 
 Next.js (App Router) portfolio for [fortunealebiosu.dev](https://fortunealebiosu.dev).
 
-The public UI lives under `src/components/portfolio/`. Content is loaded from MongoDB (`portfolio_*` collections) when available, with a static fallback so builds work without credentials. Media uploads use Cloudflare R2. See [docs/dynamic-content.md](docs/dynamic-content.md) for env vars, R2 setup, admin auth, and the seed script.
+The public UI lives under `src/components/portfolio/`. Content is loaded from MongoDB (`portfolio_*` collections) when available, with a static fallback so builds work without credentials. Media uploads use Cloudflare R2. Production builds auto-seed Mongo + R2 **once** (see [docs/dynamic-content.md](docs/dynamic-content.md)).
 
 ```bash
 npm install
