@@ -1,5 +1,6 @@
 'use server';
 
+import { requireAdminSession } from '@/lib/auth/require-admin';
 import { revalidatePortfolio } from '@/lib/content/revalidate';
 import { slugify, updateProject } from '@/lib/content/repository';
 import type { ProjectItem } from '@/lib/content/types';
@@ -26,6 +27,7 @@ async function uploadIfPresent(
 }
 
 export default async function editProject(formData: FormData, projectId: string) {
+  await requireAdminSession();
   if (!isMongoConfigured()) {
     throw new Error('MongoDB is not configured');
   }

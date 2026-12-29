@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
+import { requireAdminPage } from '@/lib/auth/require-admin';
 import { getProjects } from '@/lib/content/repository';
 import { isMongoConfigured } from '@/lib/db/mongodb';
 import { isR2Configured } from '@/lib/storage/r2';
@@ -16,6 +17,7 @@ export default async function AdminCmsLayout({
 }: {
   children: React.ReactNode;
 }) {
+  await requireAdminPage('/admin');
   const projects = await getProjects().catch(() => []);
   const mongoOk = isMongoConfigured();
   const r2Ok = isR2Configured();

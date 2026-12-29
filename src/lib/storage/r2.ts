@@ -38,6 +38,11 @@ function createS3Client(): S3Client {
       accessKeyId,
       secretAccessKey,
     },
+    // AWS SDK >= 3.729 defaults to flexible checksums on PutObject. Presigning
+    // runs with an empty body, so the signed CRC32 is for zero bytes and R2
+    // rejects the browser PUT (often as an opaque CORS/network error).
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
   });
 }
 
@@ -103,6 +108,8 @@ export function createR2Storage(): ObjectStorage {
 
       const uploadUrl = await getSignedUrl(client, command, {
         expiresIn: expiresInSeconds,
+        // Bind Content-Type so the browser must send the same header it claimed.
+        signableHeaders: new Set(['content-type']),
       });
 
       return {

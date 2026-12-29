@@ -1,5 +1,6 @@
 'use server';
 
+import { requireAdminSession } from '@/lib/auth/require-admin';
 import { revalidatePortfolio } from '@/lib/content/revalidate';
 import {
   createProject as persistProject,
@@ -29,6 +30,7 @@ async function uploadIfPresent(
 }
 
 export default async function createProject(formData: FormData) {
+  await requireAdminSession();
   if (!isMongoConfigured()) {
     throw new Error('MongoDB is not configured');
   }
