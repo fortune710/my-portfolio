@@ -1,89 +1,88 @@
-'use server'
+'use server';
 
-import { firestore, storage } from "@/utils/firebase";
-import { updateDoc, doc } from "firebase/firestore";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
-import { revalidatePath } from "next/cache";
+import { revalidatePortfolio } from '@/lib/content/revalidate';
+import { slugify, updateProject } from '@/lib/content/repository';
+import type { ProjectItem } from '@/lib/content/types';
+import { isMongoConfigured } from '@/lib/db/mongodb';
+import { getObjectStorage, isR2Configured } from '@/lib/storage/r2';
 
-function generateRandomSequence(): string {
-    return Math.random().toString(36).substr(2, 10);
+async function uploadIfPresent(
+  file: FormDataEntryValue | null,
+  folder: string,
+): Promise<string | undefined> {
+  if (!(file instanceof File) || file.size === 0) return undefined;
+  if (!isR2Configured()) {
+    throw new Error('R2 storage is required to upload media');
+  }
+  const storage = getObjectStorage();
+  const ext = file.name.includes('.') ? file.name.split('.').pop() : 'bin';
+  const key = `media/${folder}/${slugify(file.name)}-${Date.now().toString(36)}.${ext}`;
+  const result = await storage.uploadObject(
+    key,
+    Buffer.from(await file.arrayBuffer()),
+    file.type || 'application/octet-stream',
+  );
+  return result.url;
 }
 
-
-
-
 export default async function editProject(formData: FormData, projectId: string) {
-    const projectsDoc = doc(firestore, "projects", projectId);
+  if (!isMongoConfigured()) {
+    throw new Error('MongoDB is not configured');
+  }
 
+  const title = formData.get('title')?.toString()?.trim();
+  const description = formData.get('description')?.toString();
+  const github = formData.get('github')?.toString();
+  const link = formData.get('link')?.toString();
+  const skillsRaw = formData.get('skills')?.toString();
+  const type = formData.get('type')?.toString();
+  const year = formData.get('year')?.toString();
+  const number = formData.get('number')?.toString();
+  const meta = formData.get('meta')?.toString();
+  const imageAlt = formData.get('imageAlt')?.toString();
+  const case_study = formData.get('case_study')?.toString();
+  const featured = Boolean(formData.get('featured')?.toString());
+  const in_development = Boolean(formData.get('in_development')?.toString());
+  const tilt = Number(formData.get('tilt')?.toString() || '0');
+  const sortOrder = Number(formData.get('sortOrder')?.toString() || '0');
+  const videoUrlField = formData.get('videoUrl')?.toString();
+  const imageUrlField = formData.get('imageUrl')?.toString();
+  const logoUrlField = formData.get('logoUrl')?.toString();
 
-    const title = formData.get("title")?.toString();
-    const description = formData.get("description")?.toString();
-    const github = formData.get("github")?.toString();
-    const link = formData.get("link")?.toString();
-    const skills = formData.get("skills")?.toString();
-    const type = formData.get("type")?.toString();
-    const year = formData.get("year")?.toString();
+  const [imageUpload, logoUpload] = await Promise.all([
+    uploadIfPresent(formData.get('image'), 'project-images'),
+    uploadIfPresent(formData.get('logo'), 'logo-images'),
+  ]);
 
-    const featured = formData.get("featured")?.toString()
-    const in_development = formData.get("in_development")?.toString()
-    
-    const image = formData.get("image") as File;
-    const logo = formData.get("logo") as File;
-    
-    try {
-        let imageUrl: string | null = null;
-        let logoUrl: string | null = null;
-    
-        const uploadTasks: Promise<void>[] = [];
-    
-        if (image && image.size > 0) {
-            uploadTasks.push((async () => {
-                const imageBuffer = await image.arrayBuffer();
-                const imageRef = ref(storage, `project-images/${generateRandomSequence()}.png`);
-                const imageResult = await uploadBytes(imageRef, imageBuffer);
-                imageUrl = await getDownloadURL(imageResult.ref);
-            })());
-        }
-    
-        if (logo && logo.size > 0) {
-            uploadTasks.push((async () => {
-                const logoBuffer = await logo.arrayBuffer();
-                const logoRef = ref(storage, `logo-images/${generateRandomSequence()}.png`);
-                const logoResult = await uploadBytes(logoRef, logoBuffer);
-                logoUrl = await getDownloadURL(logoResult.ref);
-            })());
-        }
-    
-        await Promise.all(uploadTasks);
-        
-        const updateData: any = {
-            title,
-            description,
-            skills: skills?.split(','),
-            github,
-            link,
-            year,
-            type,
-            featured: !!featured,
-            in_development: !!in_development
-        };
-        
-        if (imageUrl !== undefined && imageUrl !== null) {
-            updateData.image = imageUrl;
-        }
-        
-        if (logoUrl !== undefined && logoUrl !== null) {
-            updateData.logo = logoUrl;
-        }
-        
-        await updateDoc(projectsDoc, updateData);
-        revalidatePath("/admin")
-        revalidatePath("/")
-        
-        
-         
-    } catch {
-        throw Error('An error occurred')
-    }
+  const patch: Partial<ProjectItem> = {
+    featured,
+    in_development,
+    tilt: Number.isFinite(tilt) ? tilt : 0,
+    sortOrder: Number.isFinite(sortOrder) ? sortOrder : 0,
+  };
 
+  if (title !== undefined) patch.title = title;
+  if (description !== undefined) patch.description = description;
+  if (github !== undefined) patch.github = github;
+  if (link !== undefined) patch.link = link;
+  if (skillsRaw !== undefined) {
+    patch.skills = skillsRaw
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  if (type !== undefined) patch.type = type;
+  if (year !== undefined) patch.year = year;
+  if (number !== undefined) patch.number = number;
+  if (meta !== undefined) patch.meta = meta;
+  if (imageAlt !== undefined) patch.imageAlt = imageAlt;
+  if (case_study !== undefined) patch.case_study = case_study;
+  if (videoUrlField !== undefined) patch.videoUrl = videoUrlField || undefined;
+  if (imageUpload) patch.image = imageUpload;
+  else if (imageUrlField) patch.image = imageUrlField;
+  if (logoUpload) patch.logo = logoUpload;
+  else if (logoUrlField) patch.logo = logoUrlField;
+
+  await updateProject(projectId, patch);
+  revalidatePortfolio();
 }

@@ -1,10 +1,14 @@
 import Portfolio from '@/components/portfolio/Portfolio';
+import { getPortfolioContent } from '@/lib/content/repository';
 import { getWritingPosts } from '@/utils/hashnode';
 
-/** Refresh Hashnode writing periodically without a full redeploy. */
+/** ISR: refresh writing + portfolio content without a full redeploy. */
 export const revalidate = 3600;
 
 export default async function Home() {
-  const writing = await getWritingPosts(12);
-  return <Portfolio writing={writing} />;
+  const [writing, content] = await Promise.all([
+    getWritingPosts(12),
+    getPortfolioContent(),
+  ]);
+  return <Portfolio writing={writing} content={content} />;
 }
