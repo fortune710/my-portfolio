@@ -5,20 +5,33 @@ const globalForMongo = globalThis as unknown as {
   _mongoClient?: MongoClient;
 };
 
-export function isMongoConfigured(): boolean {
-  return Boolean(process.env.MONGO_URI?.trim());
+/**
+ * Resolve the Mongo connection string.
+ * Prefer `MONGO_URI`; fall back to `MONGODB_URI` (Vercel MongoDB Atlas integration).
+ */
+export function getMongoUri(
+  env: Record<string, string | undefined> = process.env,
+): string | undefined {
+  const uri = env.MONGO_URI?.trim() || env.MONGODB_URI?.trim();
+  return uri || undefined;
 }
 
-/** Optional override; when unset, uses the database name from MONGO_URI. */
+export function isMongoConfigured(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return Boolean(getMongoUri(env));
+}
+
+/** Optional override; when unset, uses the database name from the connection URI. */
 export function getMongoDbName(): string | undefined {
   const name = process.env.MONGODB_DB?.trim();
   return name || undefined;
 }
 
 export async function getMongoClient(): Promise<MongoClient> {
-  const uri = process.env.MONGO_URI?.trim();
+  const uri = getMongoUri();
   if (!uri) {
-    throw new Error('MONGO_URI is not configured');
+    throw new Error('MONGO_URI (or MONGODB_URI) is not configured');
   }
 
   if (!globalForMongo._mongoClientPromise) {

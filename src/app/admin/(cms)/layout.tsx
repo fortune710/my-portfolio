@@ -34,11 +34,11 @@ export default async function AdminCmsLayout({
           </form>
         </div>
         <div className="px-3 pt-2 space-y-1 text-xs text-zinc-500">
-          <p>MongoDB: {mongoOk ? 'configured' : 'missing MONGO_URI'}</p>
+          <p>MongoDB: {mongoOk ? 'configured' : 'missing MONGO_URI / MONGODB_URI'}</p>
           <p>R2: {r2Ok ? 'configured' : 'not configured'}</p>
           {!mongoOk ? (
             <p className="text-amber-700">
-              Writes require MONGO_URI. Public site falls back to static content until
+              Writes require MONGO_URI or MONGODB_URI. Public site falls back to static content until
               portfolio_* collections are seeded.
             </p>
           ) : null}

@@ -1,13 +1,13 @@
 # Dynamic portfolio content (MongoDB + Cloudflare R2)
 
-The public site prefers MongoDB content when the dedicated `portfolio_*` collections are populated. If `MONGO_URI` is missing, the connection fails, or those collections are empty / not yet seeded, the site falls back to the built-in static content so builds and previews stay green.
+The public site prefers MongoDB content when the dedicated `portfolio_*` collections are populated. If Mongo is missing, the connection fails, or those collections are empty / not yet seeded, the site falls back to the built-in static content so builds and previews stay green.
 
 ## Environment variables
 
 | Variable | Required for | Notes |
 | --- | --- | --- |
-| `MONGO_URI` | Mongo reads/writes, seed | Connection string already used by the Vercel portfolio project |
-| `MONGODB_DB` | optional | Override DB name; otherwise uses the DB from `MONGO_URI` |
+| `MONGO_URI` or `MONGODB_URI` | Mongo reads/writes, seed | Either works. Prefer `MONGO_URI` if both are set. The Vercel MongoDB Atlas integration installs `MONGODB_URI`. |
+| `MONGODB_DB` | optional | Override DB name; otherwise uses the DB from the connection URI |
 | `R2_ACCOUNT_ID` | media uploads / seed media | Cloudflare account id |
 | `R2_ACCESS_KEY_ID` | media | R2 API token access key |
 | `R2_SECRET_ACCESS_KEY` | media | R2 API token secret |
@@ -83,7 +83,7 @@ Homepage uses Next.js ISR (`revalidate = 3600`) plus `unstable_cache` tagged `po
 | Guard | Behavior |
 | --- | --- |
 | `VERCEL_ENV=production` | Required. Preview deploys, local `npm run build`, and non-Vercel builds skip entirely. |
-| `MONGO_URI` + full R2 set | If either is missing, the script logs and exits 0 **without** marking done, so a later production deploy can still seed. |
+| `MONGO_URI` or `MONGODB_URI` + full R2 set | If either is missing, the script logs and exits 0 **without** marking done, so a later production deploy can still seed. |
 | Durable lock | `portfolio_meta` / `_id: bootstrap_seed`. Status `completed` → never re-seed (admin edits stay intact). Concurrent deploys see `running` and skip. Failed / stale locks can be retried. |
 | Failures | Seed errors are logged and the lock is marked `failed`; the build always continues so the site still deploys (static fallback if collections are empty). |
 | Homepage | Because seed runs **before** `next build`, the production SSG pass reads Mongo and prerenders seeded content instead of the static fallback. |
@@ -91,7 +91,7 @@ Homepage uses Next.js ISR (`revalidate = 3600`) plus `unstable_cache` tagged `po
 
 **Before merging this PR**, ensure Production env on the Vercel project already has:
 
-- `MONGO_URI` (and optionally `MONGODB_DB`)
+- `MONGO_URI` or `MONGODB_URI` (and optionally `MONGODB_DB`)
 - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL`
 - `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` (for `/admin` after go-live)
 
@@ -107,7 +107,7 @@ Idempotent upsert of the current static site content + optional R2 media upload 
 # Safe: prints planned writes, touches nothing
 npm run seed:portfolio -- --dry-run
 
-# Write to the DB named by MONGO_URI (and upload media to R2)
+# Write to the DB named by MONGO_URI / MONGODB_URI (and upload media to R2)
 npm run seed:portfolio
 
 # Upsert Mongo docs but keep local /assets/… URLs
