@@ -16,16 +16,17 @@ export default async function AdminLoginPage({
   const unconfigured = searchParams.error === 'unconfigured' || !isAdminAuthConfigured();
 
   return (
-    <main className="min-h-screen bg-zinc-50 flex items-center justify-center p-6">
-      <div className="w-full max-w-sm space-y-4 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
+    <main className="admin-login">
+      <div className="admin-login-card admin-panel">
+        <p className="admin-eyebrow">Fortune Alebiosu</p>
         <div>
-          <h1 className="text-xl font-semibold text-zinc-900">Admin login</h1>
-          <p className="text-sm text-zinc-500 mt-1">
+          <h1>Admin login</h1>
+          <p className="admin-muted" style={{ marginTop: '0.35rem' }}>
             Protected CMS for portfolio content.
           </p>
         </div>
         {unconfigured ? (
-          <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-md p-3">
+          <p className="admin-alert">
             Admin auth is not configured. Set <code>ADMIN_PASSWORD</code> and{' '}
             <code>ADMIN_SESSION_SECRET</code> in the server environment.
           </p>

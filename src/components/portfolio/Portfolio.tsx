@@ -10,6 +10,13 @@ import StackBin from './StackBin';
 import WritingList from './WritingList';
 import { usePortfolioEffects } from './use-portfolio-effects';
 
+/** Alternating card tilts — mirrors the static project set; not CMS-editable. */
+const PROJECT_TILTS = [-1.8, 1.4, -1, 2, 0.8] as const;
+
+function projectTilt(index: number): number {
+  return PROJECT_TILTS[index % PROJECT_TILTS.length];
+}
+
 export default function Portfolio({
   writing,
   content,
@@ -292,12 +299,12 @@ export default function Portfolio({
             <span className="mono">Shipped, newest first</span>
           </div>
           <ol className="proofs" role="list">
-            {projects.map((project) =>
+            {projects.map((project, index) =>
               project.isArchive ? (
                 <li
                   className="proof proof-more reveal"
                   key={project.id}
-                  style={{ '--tilt': `${project.tilt}deg` } as React.CSSProperties}
+                  style={{ '--tilt': `${projectTilt(index)}deg` } as React.CSSProperties}
                 >
                   <a href={project.link} className="proof-link">
                     <span className="proof-plate plate type-card tc-more" aria-hidden="true">
@@ -320,7 +327,7 @@ export default function Portfolio({
                 <li
                   className="proof reveal"
                   key={project.id}
-                  style={{ '--tilt': `${project.tilt}deg` } as React.CSSProperties}
+                  style={{ '--tilt': `${projectTilt(index)}deg` } as React.CSSProperties}
                 >
                   <a href={project.link} className="proof-link">
                     <span className="proof-plate plate">

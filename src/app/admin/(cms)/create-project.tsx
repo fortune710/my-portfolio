@@ -5,7 +5,6 @@ import { useRef } from 'react';
 import createProject from '@/app/actions/create-project';
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -14,9 +13,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
 
 import { MediaUploadField } from './media-upload';
@@ -49,29 +45,31 @@ export default function CreateProjectDialog({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent className="admin-panel">
         <AlertDialogHeader>
           <AlertDialogTitle>New Project</AlertDialogTitle>
-          <AlertDialogDescription>Create a new portfolio project in MongoDB.</AlertDialogDescription>
+          <AlertDialogDescription className="admin-muted">
+            Create a new portfolio project in MongoDB.
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <form action={handleForm} ref={formRef}>
-          <div className="max-h-[55dvh] px-1 overflow-y-scroll space-y-3">
-            <div>
-              <Label>Title</Label>
-              <Input name="title" required />
+          <div className="admin-form max-h-[55dvh] overflow-y-auto px-1">
+            <div className="admin-field">
+              <label htmlFor="create-title">Title</label>
+              <input id="create-title" name="title" required />
             </div>
-            <div>
-              <Label>Description</Label>
-              <Textarea name="description" />
+            <div className="admin-field">
+              <label htmlFor="create-description">Description</label>
+              <textarea id="create-description" name="description" />
             </div>
-            <div>
-              <Label>Case Study</Label>
-              <Textarea name="case_study" />
+            <div className="admin-field">
+              <label htmlFor="create-case-study">Case Study</label>
+              <textarea id="create-case-study" name="case_study" />
             </div>
-            <div>
-              <Label>Skills</Label>
-              <Textarea name="skills" />
-              <span className="text-xs text-zinc-500">Separate each skill with a comma</span>
+            <div className="admin-field">
+              <label htmlFor="create-skills">Skills</label>
+              <textarea id="create-skills" name="skills" />
+              <span className="admin-hint">Separate each skill with a comma</span>
             </div>
             <MediaUploadField
               label="Cover image"
@@ -91,63 +89,59 @@ export default function CreateProjectDialog({
               folder="videos"
               urlFieldName="videoUrl"
             />
-            <div>
-              <Label>Image alt text</Label>
-              <Input name="imageAlt" />
+            <div className="admin-field">
+              <label htmlFor="create-image-alt">Image alt text</label>
+              <input id="create-image-alt" name="imageAlt" />
             </div>
-            <div>
-              <Label>Link To Project</Label>
-              <Input name="link" />
+            <div className="admin-field">
+              <label htmlFor="create-link">Link To Project</label>
+              <input id="create-link" name="link" />
             </div>
-            <div>
-              <Label>Github URL</Label>
-              <Input name="github" />
+            <div className="admin-field">
+              <label htmlFor="create-github">Github URL</label>
+              <input id="create-github" name="github" />
             </div>
-            <div>
-              <Label>Display number (e.g. № 003)</Label>
-              <Input name="number" />
+            <div className="admin-field">
+              <label htmlFor="create-number">Display number (e.g. № 003)</label>
+              <input id="create-number" name="number" />
             </div>
-            <div>
-              <Label>Meta line (e.g. AI product · 2026)</Label>
-              <Input name="meta" />
+            <div className="admin-field">
+              <label htmlFor="create-meta">Meta line (e.g. AI product · 2026)</label>
+              <input id="create-meta" name="meta" />
             </div>
-            <div>
-              <Label>Project Year</Label>
-              <Input name="year" />
+            <div className="admin-field">
+              <label htmlFor="create-year">Project Year</label>
+              <input id="create-year" name="year" />
             </div>
-            <div>
-              <Label>Project Type</Label>
-              <select
-                name="type"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                defaultValue="Web App"
-              >
+            <div className="admin-field">
+              <label htmlFor="create-type">Project Type</label>
+              <select id="create-type" name="type" defaultValue="Web App">
                 <option value="Web App">Web App</option>
                 <option value="Mobile App">Mobile App</option>
                 <option value="AI product">AI product</option>
                 <option value="iOS app">iOS app</option>
               </select>
             </div>
-            <div>
-              <Label>Tilt (degrees)</Label>
-              <Input name="tilt" type="number" step="0.1" defaultValue="0" />
+            <div className="admin-field">
+              <label htmlFor="create-sort">Sort order</label>
+              <input id="create-sort" name="sortOrder" type="number" defaultValue="0" />
             </div>
-            <div>
-              <Label>Sort order</Label>
-              <Input name="sortOrder" type="number" defaultValue="0" />
+            <div className="admin-check">
+              <input id="create-featured" type="checkbox" name="featured" />
+              <label htmlFor="create-featured">Featured Project</label>
             </div>
-            <div className="flex items-center gap-2">
-              <Input className="w-4 h-4" type="checkbox" name="featured" />
-              <Label>Featured Project</Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <Input className="w-4 h-4" type="checkbox" name="in_development" />
-              <Label>In Development</Label>
+            <div className="admin-check">
+              <input id="create-dev" type="checkbox" name="in_development" />
+              <label htmlFor="create-dev">In Development</label>
             </div>
           </div>
           <AlertDialogFooter className="mt-3">
-            <AlertDialogCancel type="button">Cancel</AlertDialogCancel>
-            <AlertDialogAction type="submit">Submit</AlertDialogAction>
+            <AlertDialogCancel type="button" className="btn">
+              Cancel
+            </AlertDialogCancel>
+            <button type="submit" className="btn btn-primary">
+              Submit
+            </button>
           </AlertDialogFooter>
         </form>
       </AlertDialogContent>
