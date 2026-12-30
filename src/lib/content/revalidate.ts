@@ -7,4 +7,5 @@ export function revalidatePortfolio(): void {
   revalidateTag(PORTFOLIO_CACHE_TAG);
   revalidatePath('/');
   revalidatePath('/admin');
+  revalidatePath('/admin', 'layout');
 }

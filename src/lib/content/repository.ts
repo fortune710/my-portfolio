@@ -45,7 +45,8 @@ export async function fetchPortfolioFromMongo(): Promise<PortfolioContent | null
     ]);
 
     // Reachable DB with empty / unseeded portfolio_* collections → static fallback.
-    if (!site || experience.length === 0 || projects.length === 0) {
+    // Experience may be empty after admin deletes the last row; site + projects are required.
+    if (!site || projects.length === 0) {
       return null;
     }
 
@@ -91,6 +92,23 @@ export async function getProjects(): Promise<ProjectItem[]> {
   return fromMongo.projects.filter((p) => !p.isArchive);
 }
 
+/** Admin experience list: Mongo only (never surface static rows as editable). */
+export async function getExperiences(): Promise<ExperienceItem[]> {
+  if (!isMongoConfigured()) return [];
+  try {
+    const db = await getDb();
+    const rows = await db
+      .collection<ExperienceDoc>(COLLECTIONS.experience)
+      .find({})
+      .sort({ sortOrder: 1 })
+      .toArray();
+    return rows.map(({ _id, ...rest }) => rest as ExperienceItem);
+  } catch (error) {
+    console.error('[portfolio] experience admin read failed', error);
+    return [];
+  }
+}
+
 export async function getProjectById(id: string): Promise<ProjectItem | undefined> {
   const projects = await getProjects();
   return projects.find((p) => p.id === id || p.slug === id);
@@ -105,6 +123,24 @@ export async function upsertSiteContent(site: SiteContent): Promise<void> {
   );
 }
 
+/**
+ * Atomically `$set` only the supplied site fields. If the doc is missing,
+ * seed from static first so untouched sections are initialized once.
+ */
+export async function patchSiteContent(patch: Partial<SiteContent>): Promise<void> {
+  const db = await getDb();
+  const col = db.collection<{ _id: string }>(COLLECTIONS.site);
+  const existing = await col.findOne({ _id: SITE_DOC_ID });
+  if (!existing) {
+    await upsertSiteContent({ ...getStaticPortfolioContent().site, ...patch });
+    return;
+  }
+  await col.updateOne(
+    { _id: SITE_DOC_ID },
+    { $set: { ...patch, updatedAt: new Date() } },
+  );
+}
+
 export async function upsertExperience(items: ExperienceItem[]): Promise<void> {
   const db = await getDb();
   const col = db.collection(COLLECTIONS.experience);
@@ -115,6 +151,20 @@ export async function upsertExperience(items: ExperienceItem[]): Promise<void> {
       { upsert: true },
     );
   }
+}
+
+export async function upsertExperienceItem(item: ExperienceItem): Promise<void> {
+  const db = await getDb();
+  await db.collection(COLLECTIONS.experience).updateOne(
+    { id: item.id },
+    { $set: { ...item, updatedAt: new Date() } },
+    { upsert: true },
+  );
+}
+
+export async function deleteExperience(id: string): Promise<void> {
+  const db = await getDb();
+  await db.collection(COLLECTIONS.experience).deleteOne({ id });
 }
 
 export async function upsertProjects(items: ProjectItem[]): Promise<void> {

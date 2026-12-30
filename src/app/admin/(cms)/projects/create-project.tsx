@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useRef } from 'react';
 
 import createProject from '@/app/actions/create-project';
@@ -15,7 +16,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/components/ui/use-toast';
 
-import { MediaUploadField } from './media-upload';
+import { MediaUploadField } from '../media-upload';
 
 export default function CreateProjectDialog({
   children,
@@ -23,6 +24,7 @@ export default function CreateProjectDialog({
   children: React.ReactNode;
 }) {
   const { toast } = useToast();
+  const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
 
   const handleForm = async (formData: FormData) => {
@@ -33,6 +35,7 @@ export default function CreateProjectDialog({
         title: 'Success',
         description: 'Created project successfully',
       });
+      router.refresh();
     } catch (err) {
       toast({
         title: 'Error',
