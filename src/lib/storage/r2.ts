@@ -1,10 +1,16 @@
 import {
+  GetObjectCommand,
   HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
+import {
+  buildPublicMediaUrl,
+  getConfiguredPublicMediaBaseUrl,
+  isValidPublicMediaBaseUrl,
+} from './media-url';
 import type { ObjectStorage, PresignedUpload, UploadResult } from './types';
 
 function requiredEnv(name: string): string | undefined {
@@ -12,14 +18,24 @@ function requiredEnv(name: string): string | undefined {
   return value || undefined;
 }
 
+/** Credentials + bucket are enough to talk to R2. Public base is optional. */
 export function isR2Configured(): boolean {
   return Boolean(
     requiredEnv('R2_ACCOUNT_ID') &&
       requiredEnv('R2_ACCESS_KEY_ID') &&
       requiredEnv('R2_SECRET_ACCESS_KEY') &&
-      requiredEnv('R2_BUCKET') &&
-      requiredEnv('R2_PUBLIC_BASE_URL'),
+      requiredEnv('R2_BUCKET'),
   );
+}
+
+export function getR2PublicBaseUrlOrThrow(): string {
+  const base = getConfiguredPublicMediaBaseUrl();
+  if (!base) {
+    throw new Error(
+      'R2_PUBLIC_BASE_URL is missing or invalid. Do not use *.r2.cloudflarestorage.com — set a public custom domain (e.g. https://www.fortunealebiosu.dev) or pub-*.r2.dev. Without it, the app serves media via /media/* on this site.',
+    );
+  }
+  return base;
 }
 
 function createS3Client(): S3Client {
@@ -52,10 +68,30 @@ function getBucket(): string {
   return bucket;
 }
 
-function getPublicBaseUrl(): string {
-  const base = requiredEnv('R2_PUBLIC_BASE_URL');
-  if (!base) throw new Error('R2_PUBLIC_BASE_URL is not configured');
-  return base.replace(/\/$/, '');
+export async function getR2Object(
+  key: string,
+): Promise<{ body: Uint8Array; contentType: string } | null> {
+  if (!isR2Configured()) return null;
+  const client = createS3Client();
+  const bucket = getBucket();
+  const normalizedKey = key.replace(/^\//, '');
+
+  try {
+    const result = await client.send(
+      new GetObjectCommand({
+        Bucket: bucket,
+        Key: normalizedKey,
+      }),
+    );
+    if (!result.Body) return null;
+    const bytes = await result.Body.transformToByteArray();
+    return {
+      body: bytes,
+      contentType: result.ContentType || 'application/octet-stream',
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function createR2Storage(): ObjectStorage {
@@ -65,7 +101,14 @@ export function createR2Storage(): ObjectStorage {
     },
 
     getPublicUrl(key: string) {
-      return `${getPublicBaseUrl()}/${key.replace(/^\//, '')}`;
+      const normalizedKey = key.replace(/^\//, '');
+      const configured = requiredEnv('R2_PUBLIC_BASE_URL');
+      if (configured && !isValidPublicMediaBaseUrl(configured)) {
+        console.warn(
+          `[r2] Ignoring invalid R2_PUBLIC_BASE_URL (${configured}). Use a public custom domain or pub-*.r2.dev — not *.r2.cloudflarestorage.com. Falling back to /${normalizedKey}`,
+        );
+      }
+      return buildPublicMediaUrl(normalizedKey);
     },
 
     async uploadObject(key, body, contentType): Promise<UploadResult> {

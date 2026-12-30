@@ -3,7 +3,10 @@ function r2Hostname() {
   const base = process.env.R2_PUBLIC_BASE_URL?.trim();
   if (!base) return null;
   try {
-    return new URL(base).hostname;
+    const hostname = new URL(base).hostname;
+    // Never allow the private S3 API host in next/image remotePatterns.
+    if (/\.r2\.cloudflarestorage\.com$/i.test(hostname)) return null;
+    return hostname;
   } catch {
     return null;
   }
