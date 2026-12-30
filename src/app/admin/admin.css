@@ -1,0 +1,369 @@
+/* Admin CMS — portfolio workshop tokens (scoped) */
+
+.admin-shell {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.admin-shell a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-shell .admin-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.admin-shell .admin-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.admin-shell .admin-muted {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.admin-shell .admin-panel {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.admin-shell .admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.admin-shell .admin-field label,
+.admin-shell label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.admin-shell input:not([type='checkbox']):not([type='file']),
+.admin-shell textarea,
+.admin-shell select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 0.65rem 0.75rem;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.admin-shell textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+.admin-shell input:not([type='checkbox']):focus-visible,
+.admin-shell textarea:focus-visible,
+.admin-shell select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: transparent;
+}
+
+.admin-shell input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 1rem;
+  height: 1rem;
+}
+
+.admin-shell input[type='file'] {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.admin-shell .admin-hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.admin-shell .admin-alert {
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-2));
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.875rem;
+}
+
+.admin-shell .admin-alert code,
+.admin-shell code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.admin-shell .admin-error {
+  color: #e5484d;
+  font-size: 0.875rem;
+}
+
+/* Login */
+.admin-login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: var(--bg);
+}
+
+.admin-login-card {
+  width: min(100%, 24rem);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.admin-login-card h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* CMS shell */
+.admin-cms {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 100dvh;
+}
+
+@media (min-width: 768px) {
+  .admin-cms {
+    grid-template-columns: minmax(280px, 1fr) 2fr;
+  }
+}
+
+.admin-sidebar {
+  border-right: 1px solid var(--line);
+  background: var(--bg-2);
+  padding: 1.15rem 0.9rem 2rem;
+}
+
+.admin-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.admin-sidebar-head h1 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.admin-status {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.admin-project-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.admin-project-list > li:first-child {
+  margin-bottom: 0.35rem;
+}
+
+.admin-project-link {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.4rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: background 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.admin-project-link:hover {
+  background: var(--bg-3);
+  border-color: var(--line);
+}
+
+.admin-project-thumb {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--line-2);
+  background: var(--bg-3);
+  flex: none;
+}
+
+.admin-project-thumb.placeholder {
+  background: var(--bg-3);
+}
+
+.admin-project-link h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.admin-project-link p {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.admin-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.admin-main {
+  padding: 1.25rem 1.1rem 2.5rem;
+  background: var(--bg);
+}
+
+.admin-form {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 36rem;
+}
+
+.admin-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-check label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+/* shadcn dialog / button overrides inside admin */
+.admin-shell [role='alertdialog'],
+.admin-shell [data-radix-alert-dialog-content] {
+  background: var(--bg-2) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+}
+
+.admin-shell .bg-background,
+.admin-shell .bg-white {
+  background: var(--bg-2) !important;
+}
+
+.admin-shell .text-zinc-500,
+.admin-shell .text-zinc-600,
+.admin-shell .text-muted-foreground {
+  color: var(--muted) !important;
+}
+
+.admin-shell .border-zinc-100,
+.admin-shell .border-zinc-200,
+.admin-shell .border-input {
+  border-color: var(--line) !important;
+}
+
+.admin-shell button.btn,
+.admin-shell .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 0.55rem 0.9rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 160ms var(--ease), border-color 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.admin-shell button.btn:hover,
+.admin-shell .btn:hover {
+  background: var(--bg-3);
+  border-color: var(--ink);
+}
+
+.admin-shell button.btn-primary,
+.admin-shell .btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.admin-shell button.btn-primary:hover,
+.admin-shell .btn-primary:hover {
+  background: #ffb43a;
+  border-color: #ffb43a;
+}
+
+.admin-shell button.btn:disabled,
+.admin-shell .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-shell button.btn-sm {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.admin-shell button.btn-block {
+  width: 100%;
+}
+
+/* Map default shadcn Button classes to portfolio look when used in admin */
+.admin-shell button[class*='bg-primary'],
+.admin-shell a[class*='bg-primary'] {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+  border-color: var(--accent) !important;
+}
+
+.admin-shell button[class*='border-input'],
+.admin-shell button[class*='bg-background'] {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line-2) !important;
+}

@@ -3,10 +3,6 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-
 export function LoginForm({ nextPath }: { nextPath: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -36,10 +32,10 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
   }
 
   return (
-    <form action={onSubmit} className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
-        <Input
+    <form action={onSubmit} className="admin-form">
+      <div className="admin-field">
+        <label htmlFor="password">Password</label>
+        <input
           id="password"
           name="password"
           type="password"
@@ -47,10 +43,10 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
           required
         />
       </div>
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
-      <Button type="submit" className="w-full" disabled={pending}>
+      {error ? <p className="admin-error">{error}</p> : null}
+      <button type="submit" className="btn btn-primary btn-block" disabled={pending}>
         {pending ? 'Signing in…' : 'Sign in'}
-      </Button>
+      </button>
     </form>
   );
 }

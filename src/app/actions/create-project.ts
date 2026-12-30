@@ -56,7 +56,8 @@ export default async function createProject(formData: FormData) {
   const case_study = formData.get('case_study')?.toString() || '';
   const featured = Boolean(formData.get('featured')?.toString());
   const in_development = Boolean(formData.get('in_development')?.toString());
-  const tilt = Number(formData.get('tilt')?.toString() || '0') || 0;
+  // Display tilt is derived from list index on the public site.
+  const tilt = 0;
   const sortOrder = Number(formData.get('sortOrder')?.toString() || '0') || 0;
   const videoUrlField = formData.get('videoUrl')?.toString() || '';
   const imageUrlField = formData.get('imageUrl')?.toString() || '';

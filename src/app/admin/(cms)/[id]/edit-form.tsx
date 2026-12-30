@@ -3,10 +3,6 @@
 import { useRef } from 'react';
 
 import editProject from '@/app/actions/edit-project';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
 import type { ProjectItem } from '@/lib/content/types';
 
@@ -33,24 +29,32 @@ export const EditPageForm = ({ project }: { project: ProjectItem }) => {
   };
 
   return (
-    <form className="px-1 space-y-3 max-w-xl" action={handleForm} ref={formRef}>
-      <h1 className="text-2xl font-semibold">{project.title}</h1>
-      <div>
-        <Label>Title</Label>
-        <Input defaultValue={project.title} name="title" />
+    <form className="admin-form" action={handleForm} ref={formRef}>
+      <h1 className="admin-title">{project.title}</h1>
+      <div className="admin-field">
+        <label htmlFor="edit-title">Title</label>
+        <input id="edit-title" defaultValue={project.title} name="title" />
       </div>
-      <div>
-        <Label>Description</Label>
-        <Textarea defaultValue={project.description} name="description" />
+      <div className="admin-field">
+        <label htmlFor="edit-description">Description</label>
+        <textarea id="edit-description" defaultValue={project.description} name="description" />
       </div>
-      <div>
-        <Label>Case Study</Label>
-        <Textarea defaultValue={project.case_study || ''} name="case_study" />
+      <div className="admin-field">
+        <label htmlFor="edit-case-study">Case Study</label>
+        <textarea
+          id="edit-case-study"
+          defaultValue={project.case_study || ''}
+          name="case_study"
+        />
       </div>
-      <div>
-        <Label>Skills</Label>
-        <Textarea name="skills" defaultValue={project.skills?.join(',') || ''} />
-        <span className="text-xs text-zinc-500">Separate each skill with a comma</span>
+      <div className="admin-field">
+        <label htmlFor="edit-skills">Skills</label>
+        <textarea
+          id="edit-skills"
+          name="skills"
+          defaultValue={project.skills?.join(',') || ''}
+        />
+        <span className="admin-hint">Separate each skill with a comma</span>
       </div>
       <MediaUploadField
         label="Cover image"
@@ -73,70 +77,69 @@ export const EditPageForm = ({ project }: { project: ProjectItem }) => {
         urlFieldName="videoUrl"
         defaultUrl={project.videoUrl || ''}
       />
-      <div>
-        <Label>Image alt text</Label>
-        <Input defaultValue={project.imageAlt} name="imageAlt" />
+      <div className="admin-field">
+        <label htmlFor="edit-image-alt">Image alt text</label>
+        <input id="edit-image-alt" defaultValue={project.imageAlt} name="imageAlt" />
       </div>
-      <div>
-        <Label>Link To Project</Label>
-        <Input defaultValue={project.link} name="link" />
+      <div className="admin-field">
+        <label htmlFor="edit-link">Link To Project</label>
+        <input id="edit-link" defaultValue={project.link} name="link" />
       </div>
-      <div>
-        <Label>Github URL</Label>
-        <Input defaultValue={project.github || ''} name="github" />
+      <div className="admin-field">
+        <label htmlFor="edit-github">Github URL</label>
+        <input id="edit-github" defaultValue={project.github || ''} name="github" />
       </div>
-      <div>
-        <Label>Display number</Label>
-        <Input defaultValue={project.number} name="number" />
+      <div className="admin-field">
+        <label htmlFor="edit-number">Display number</label>
+        <input id="edit-number" defaultValue={project.number} name="number" />
       </div>
-      <div>
-        <Label>Meta line</Label>
-        <Input defaultValue={project.meta} name="meta" />
+      <div className="admin-field">
+        <label htmlFor="edit-meta">Meta line</label>
+        <input id="edit-meta" defaultValue={project.meta} name="meta" />
       </div>
-      <div>
-        <Label>Project Year</Label>
-        <Input defaultValue={project.year} name="year" />
+      <div className="admin-field">
+        <label htmlFor="edit-year">Project Year</label>
+        <input id="edit-year" defaultValue={project.year} name="year" />
       </div>
-      <div>
-        <Label>Project Type</Label>
-        <select
-          name="type"
-          defaultValue={project.type}
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-        >
+      <div className="admin-field">
+        <label htmlFor="edit-type">Project Type</label>
+        <select id="edit-type" name="type" defaultValue={project.type}>
           <option value="Web App">Web App</option>
           <option value="Mobile App">Mobile App</option>
           <option value="AI product">AI product</option>
           <option value="iOS app">iOS app</option>
         </select>
       </div>
-      <div>
-        <Label>Tilt (degrees)</Label>
-        <Input name="tilt" type="number" step="0.1" defaultValue={project.tilt} />
+      <div className="admin-field">
+        <label htmlFor="edit-sort">Sort order</label>
+        <input
+          id="edit-sort"
+          name="sortOrder"
+          type="number"
+          defaultValue={project.sortOrder}
+        />
       </div>
-      <div>
-        <Label>Sort order</Label>
-        <Input name="sortOrder" type="number" defaultValue={project.sortOrder} />
-      </div>
-      <div className="flex items-center gap-2">
-        <Input
+      <div className="admin-check">
+        <input
+          id="edit-featured"
           defaultChecked={!!project.featured}
-          className="w-4 h-4"
           type="checkbox"
           name="featured"
         />
-        <Label>Featured Project</Label>
+        <label htmlFor="edit-featured">Featured Project</label>
       </div>
-      <div className="flex items-center gap-2">
-        <Input
+      <div className="admin-check">
+        <input
+          id="edit-dev"
           defaultChecked={!!project.in_development}
-          className="w-4 h-4"
           type="checkbox"
           name="in_development"
         />
-        <Label>In Development</Label>
+        <label htmlFor="edit-dev">In Development</label>
       </div>
-      <Button type="submit">Save changes</Button>
+      <button type="submit" className="btn btn-primary">
+        Save changes
+      </button>
     </form>
   );
 };

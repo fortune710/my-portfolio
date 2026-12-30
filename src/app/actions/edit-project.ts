@@ -45,7 +45,6 @@ export default async function editProject(formData: FormData, projectId: string)
   const case_study = formData.get('case_study')?.toString();
   const featured = Boolean(formData.get('featured')?.toString());
   const in_development = Boolean(formData.get('in_development')?.toString());
-  const tilt = Number(formData.get('tilt')?.toString() || '0');
   const sortOrder = Number(formData.get('sortOrder')?.toString() || '0');
   const videoUrlField = formData.get('videoUrl')?.toString();
   const imageUrlField = formData.get('imageUrl')?.toString();
@@ -56,10 +55,10 @@ export default async function editProject(formData: FormData, projectId: string)
     uploadIfPresent(formData.get('logo'), 'logo-images'),
   ]);
 
+  // Do not $set tilt — display tilt is derived from list index on the public site.
   const patch: Partial<ProjectItem> = {
     featured,
     in_development,
-    tilt: Number.isFinite(tilt) ? tilt : 0,
     sortOrder: Number.isFinite(sortOrder) ? sortOrder : 0,
   };
 

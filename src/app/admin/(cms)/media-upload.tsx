@@ -2,10 +2,6 @@
 
 import { useState } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-
 const DIRECT_LIMIT = 4 * 1024 * 1024;
 
 type Props = {
@@ -83,34 +79,47 @@ export function MediaUploadField({
   }
 
   return (
-    <div className="space-y-2">
-      <Label>{label}</Label>
-      <Input
+    <div className="admin-field">
+      <label>{label}</label>
+      <input
         type="file"
         accept={accept}
         disabled={pending}
         onChange={(e) => onFileChange(e.target.files?.[0] || null)}
       />
-      <Input
+      <input
         name={urlFieldName}
         value={url}
         onChange={(e) => setUrl(e.target.value)}
         placeholder="Or paste a media URL"
       />
-      {status ? <p className="text-xs text-zinc-500">{pending ? 'Uploading…' : status}</p> : null}
+      {status ? (
+        <p className="admin-hint">{pending ? 'Uploading…' : status}</p>
+      ) : null}
       {url ? (
-        <p className="text-xs break-all text-zinc-600">
+        <p className="admin-hint" style={{ wordBreak: 'break-all' }}>
           Current: {url}
           {url.match(/\.(mp4|webm|mov)(\?|$)/i) ? null : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={url} alt="" className="mt-2 h-16 w-auto rounded" />
+            <img
+              src={url}
+              alt=""
+              style={{
+                display: 'block',
+                marginTop: '0.5rem',
+                height: '4rem',
+                width: 'auto',
+                borderRadius: '8px',
+                border: '1px solid var(--line)',
+              }}
+            />
           )}
         </p>
       ) : null}
       {pending ? (
-        <Button type="button" disabled variant="outline" size="sm">
+        <button type="button" className="btn btn-sm" disabled>
           Uploading…
-        </Button>
+        </button>
       ) : null}
     </div>
   );
