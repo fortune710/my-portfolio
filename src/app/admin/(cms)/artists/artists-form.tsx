@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { saveArtists } from '@/app/actions/save-site-sections';
 import { useToast } from '@/components/ui/use-toast';
@@ -8,7 +8,14 @@ import type { ArtistItem } from '@/lib/content/types';
 
 import { MediaUploadField } from '../media-upload';
 
-type DraftArtist = ArtistItem;
+type DraftArtist = ArtistItem & { rowKey: string };
+
+function withKeys(artists: ArtistItem[], prefix: string): DraftArtist[] {
+  return artists.map((artist, i) => ({
+    ...artist,
+    rowKey: artist.id || `${prefix}-${i}`,
+  }));
+}
 
 export function ArtistsForm({
   artists: initial,
@@ -18,10 +25,11 @@ export function ArtistsForm({
   canWrite: boolean;
 }) {
   const { toast } = useToast();
+  const uid = useId();
   const [artists, setArtists] = useState<DraftArtist[]>(
     initial.length
-      ? initial
-      : [{ id: '', name: '', image: '', tilt: 0, sortOrder: 0 }],
+      ? withKeys(initial, uid)
+      : [{ rowKey: `${uid}-0`, id: '', name: '', image: '', tilt: 0, sortOrder: 0 }],
   );
 
   async function onSubmit(formData: FormData) {
@@ -46,13 +54,13 @@ export function ArtistsForm({
 
       <div className="admin-row-list">
         {artists.map((artist, i) => (
-          <div className="admin-row-card" key={`artist-${i}-${artist.id || 'new'}`}>
+          <div className="admin-row-card" key={artist.rowKey}>
             <input type="hidden" name="artistId" value={artist.id} />
             <div className="admin-grid-2">
               <div className="admin-field">
-                <label htmlFor={`artist-name-${i}`}>Name</label>
+                <label htmlFor={`artist-name-${artist.rowKey}`}>Name</label>
                 <input
-                  id={`artist-name-${i}`}
+                  id={`artist-name-${artist.rowKey}`}
                   name="artistName"
                   value={artist.name}
                   onChange={(e) => {
@@ -64,36 +72,42 @@ export function ArtistsForm({
                 />
               </div>
               <div className="admin-field">
-                <label htmlFor={`artist-sort-${i}`}>Sort order</label>
+                <label htmlFor={`artist-sort-${artist.rowKey}`}>Sort order</label>
                 <input
-                  id={`artist-sort-${i}`}
+                  id={`artist-sort-${artist.rowKey}`}
                   name="artistSortOrder"
                   type="number"
                   value={artist.sortOrder}
                   onChange={(e) => {
                     const next = [...artists];
-                    next[i] = { ...next[i], sortOrder: Number(e.target.value) || 0 };
+                    const n = Number(e.target.value);
+                    next[i] = {
+                      ...next[i],
+                      sortOrder: Number.isFinite(n) ? n : 0,
+                    };
                     setArtists(next);
                   }}
                 />
               </div>
               <div className="admin-field">
-                <label htmlFor={`artist-tilt-${i}`}>Tilt (degrees)</label>
+                <label htmlFor={`artist-tilt-${artist.rowKey}`}>Tilt (degrees)</label>
                 <input
-                  id={`artist-tilt-${i}`}
+                  id={`artist-tilt-${artist.rowKey}`}
                   name="artistTilt"
                   type="number"
                   step="0.1"
                   value={artist.tilt}
                   onChange={(e) => {
                     const next = [...artists];
-                    next[i] = { ...next[i], tilt: Number(e.target.value) || 0 };
+                    const n = Number(e.target.value);
+                    next[i] = { ...next[i], tilt: Number.isFinite(n) ? n : 0 };
                     setArtists(next);
                   }}
                 />
               </div>
             </div>
             <MediaUploadField
+              key={`img-${artist.rowKey}`}
               label="Image"
               accept="image/*"
               folder="artists"
@@ -105,7 +119,9 @@ export function ArtistsForm({
                 type="button"
                 className="btn btn-sm"
                 disabled={artists.length <= 1}
-                onClick={() => setArtists((prev) => prev.filter((_, idx) => idx !== i))}
+                onClick={() =>
+                  setArtists((prev) => prev.filter((row) => row.rowKey !== artist.rowKey))
+                }
               >
                 Remove
               </button>
@@ -122,6 +138,7 @@ export function ArtistsForm({
             setArtists((prev) => [
               ...prev,
               {
+                rowKey: `${uid}-${Date.now().toString(36)}`,
                 id: '',
                 name: '',
                 image: '',

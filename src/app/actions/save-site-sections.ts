@@ -171,15 +171,18 @@ export async function saveArtists(formData: FormData) {
       const trimmed = name.trim();
       if (!trimmed) return null;
       const id = (ids[i] || '').trim() || slugify(trimmed);
+      const tiltRaw = Number(tilts[i]);
+      const sortRaw = Number(sortOrders[i]);
       return {
         id,
         name: trimmed,
         image: (images[i] || '').trim(),
-        tilt: Number(tilts[i] || '0') || 0,
-        sortOrder: Number(sortOrders[i] || String(i)) || i,
+        tilt: Number.isFinite(tiltRaw) ? tiltRaw : 0,
+        sortOrder: Number.isFinite(sortRaw) ? sortRaw : i,
       } satisfies ArtistItem;
     })
-    .filter((a): a is ArtistItem => Boolean(a));
+    .filter((a): a is ArtistItem => Boolean(a))
+    .sort((a, b) => a.sortOrder - b.sortOrder);
 
   for (const artist of artists) {
     if (!artist.image) throw new Error(`Image required for artist “${artist.name}”`);

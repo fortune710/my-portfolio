@@ -26,7 +26,11 @@ function itemFromForm(formData: FormData, existingId?: string): ExperienceItem {
   if (!company) throw new Error('Company is required');
   if (!role) throw new Error('Role is required');
 
-  const id = existingId || slugify(`${company}-${role}`);
+  // Unique id per create so two stints at the same company/role do not collide.
+  const id =
+    existingId ||
+    `${slugify(`${company}-${role}`) || 'experience'}-${Date.now().toString(36)}`;
+  const sortRaw = Number(str(formData, 'sortOrder'));
   return {
     id,
     when: str(formData, 'when'),
@@ -34,7 +38,7 @@ function itemFromForm(formData: FormData, existingId?: string): ExperienceItem {
     company,
     companyUrl: str(formData, 'companyUrl'),
     description: str(formData, 'description'),
-    sortOrder: Number(str(formData, 'sortOrder') || '0') || 0,
+    sortOrder: Number.isFinite(sortRaw) ? sortRaw : 0,
   };
 }
 
