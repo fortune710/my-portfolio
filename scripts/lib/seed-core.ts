@@ -15,6 +15,7 @@ import {
   STATIC_SITE,
 } from '../../src/lib/content/static';
 import type { ArtistItem, ProjectItem, SiteContent } from '../../src/lib/content/types';
+import { getMongoUri } from '../../src/lib/db/mongodb';
 import { createR2Storage, isR2Configured } from '../../src/lib/storage/r2';
 
 export const SITE_DOC_ID = 'main';
@@ -192,8 +193,8 @@ export async function runPortfolioSeed(options: SeedOptions = {}): Promise<SeedR
   if (options.db) {
     await upsertPortfolioContent(options.db, site, projects);
   } else {
-    const mongoUri = process.env.MONGO_URI?.trim();
-    if (!mongoUri) throw new Error('MONGO_URI is required');
+    const mongoUri = getMongoUri();
+    if (!mongoUri) throw new Error('MONGO_URI (or MONGODB_URI) is required');
     const dbName = process.env.MONGODB_DB?.trim();
     const client = new MongoClient(mongoUri);
     try {
@@ -218,7 +219,7 @@ export async function runPortfolioSeed(options: SeedOptions = {}): Promise<SeedR
 
 export function areSeedCredentialsReady(): { mongo: boolean; r2: boolean } {
   return {
-    mongo: Boolean(process.env.MONGO_URI?.trim()),
+    mongo: Boolean(getMongoUri()),
     r2: isR2Configured(),
   };
 }

@@ -16,6 +16,7 @@
  */
 import { MongoClient } from 'mongodb';
 
+import { getMongoUri } from '../src/lib/db/mongodb';
 import { areSeedCredentialsReady, runPortfolioSeed } from './lib/seed-core';
 import {
   claimBootstrapSeedLock,
@@ -51,7 +52,9 @@ export async function runAutoSeedOnce(): Promise<void> {
 
   const creds = areSeedCredentialsReady();
   if (!creds.mongo) {
-    log('skip: MONGO_URI is not configured (will retry on a later production deploy)');
+    log(
+      'skip: MONGO_URI / MONGODB_URI is not configured (will retry on a later production deploy)',
+    );
     return;
   }
   if (!creds.r2) {
@@ -61,7 +64,7 @@ export async function runAutoSeedOnce(): Promise<void> {
     return;
   }
 
-  const mongoUri = process.env.MONGO_URI!.trim();
+  const mongoUri = getMongoUri()!;
   const dbName = process.env.MONGODB_DB?.trim();
   const client = new MongoClient(mongoUri, {
     maxPoolSize: 3,

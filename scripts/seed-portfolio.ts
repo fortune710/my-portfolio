@@ -7,12 +7,13 @@
  *   npm run seed:portfolio
  *   npm run seed:portfolio -- --skip-media
  *
- * Requires MONGO_URI in the environment (e.g. exported or from your shell).
+ * Requires MONGO_URI or MONGODB_URI in the environment.
  * Production auto-seed (once after merge) is handled by scripts/auto-seed-once.ts
  * during Vercel production builds — do not rely on this CLI for that.
  */
 import { MongoClient } from 'mongodb';
 
+import { getMongoUri } from '../src/lib/db/mongodb';
 import { areSeedCredentialsReady, runPortfolioSeed } from './lib/seed-core';
 
 function parseArgs(argv: string[]) {
@@ -27,7 +28,7 @@ async function main() {
   const creds = areSeedCredentialsReady();
 
   if (!creds.mongo) {
-    throw new Error('MONGO_URI is required to seed portfolio content.');
+    throw new Error('MONGO_URI (or MONGODB_URI) is required to seed portfolio content.');
   }
   if (!skipMedia && !dryRun && !creds.r2) {
     throw new Error(
@@ -35,7 +36,8 @@ async function main() {
     );
   }
 
-  const client = new MongoClient(process.env.MONGO_URI!.trim());
+  const mongoUri = getMongoUri()!;
+  const client = new MongoClient(mongoUri);
   await client.connect();
   const dbName = process.env.MONGODB_DB?.trim();
   const db = dbName ? client.db(dbName) : client.db();

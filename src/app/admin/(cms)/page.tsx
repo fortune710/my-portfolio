@@ -11,7 +11,7 @@ export default function AdminHome() {
       </p>
       {!isMongoConfigured() ? (
         <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-md p-3">
-          <code>MONGO_URI</code> is not set in this environment, so the public site will keep
+          <code>MONGO_URI</code> / <code>MONGODB_URI</code> is not set in this environment, so the public site will keep
           rendering the built-in static fallback.
         </p>
       ) : (

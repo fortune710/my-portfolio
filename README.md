@@ -6,7 +6,7 @@ The public UI lives under `src/components/portfolio/`. Content is loaded from Mo
 
 ```bash
 npm install
-cp .env.example .env.local   # fill MONGO_URI / R2 / admin secrets as needed
+cp .env.example .env.local   # fill MONGO_URI or MONGODB_URI / R2 / admin secrets as needed
 npm run dev
 ```
 
