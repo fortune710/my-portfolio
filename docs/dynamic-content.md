@@ -12,7 +12,7 @@ The public site prefers MongoDB content when the dedicated `portfolio_*` collect
 | `R2_ACCESS_KEY_ID` | media | R2 API token access key |
 | `R2_SECRET_ACCESS_KEY` | media | R2 API token secret |
 | `R2_BUCKET` | media | Bucket name |
-| `R2_PUBLIC_BASE_URL` | media | Public URL prefix (custom domain or `https://pub-….r2.dev`), no trailing slash |
+| `R2_PUBLIC_BASE_URL` | media (recommended) | Browser-facing origin for objects. Use a **public** custom domain (e.g. `https://www.fortunealebiosu.dev`) or `https://pub-….r2.dev`. **Never** `*.r2.cloudflarestorage.com` (private S3 API). If unset/invalid, the app serves objects via `/media/*` on this site. |
 | `ADMIN_PASSWORD` | `/admin` | Password gate for the CMS |
 | `ADMIN_SESSION_SECRET` | `/admin` | HMAC secret for the httpOnly session cookie |
 
@@ -32,10 +32,12 @@ Unrelated collections are left alone. Stack marks stay in code (`StackBin`) beca
 ## Cloudflare R2 setup
 
 1. Create an R2 bucket and an API token with object read/write on that bucket.
-2. Enable a public bucket URL or attach a custom domain; set `R2_PUBLIC_BASE_URL` to that origin.
-3. Set the R2 env vars on Vercel (Production + Preview as needed).
-4. Rebuild so `next.config.mjs` can allow the public hostname for `next/image` in admin.
+2. Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET` on Vercel.
+3. Set `R2_PUBLIC_BASE_URL` to a **public** origin — preferably your site (`https://www.fortunealebiosu.dev`) so objects are fetched as `/media/...` through the Next.js media route, or a dedicated R2 custom domain / `pub-*.r2.dev` subdomain. Do **not** paste the S3 API endpoint (`https://<accountid>.r2.cloudflarestorage.com`); browsers cannot load that without signed requests.
+4. Rebuild after changing the public base so configs pick it up.
 5. Apply a **CORS policy** on the bucket (required for browser presigned PUTs — see below).
+
+Production builds also run `scripts/repair-media-urls.ts`, which rewrites any `*.r2.cloudflarestorage.com` URLs already stored in `portfolio_*` to the public form (no Atlas UI needed).
 
 Large videos use **presigned PUT** URLs from `/api/admin/upload` so the browser uploads straight to R2 and never hits the hosting platform request body limit. Smaller images can go through the same API as multipart.
 

@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache';
 
 import { getDb, isMongoConfigured } from '@/lib/db/mongodb';
 
+import { normalizePortfolioMedia } from './normalize-media';
 import { getStaticPortfolioContent } from './static';
 import type {
   ExperienceItem,
@@ -50,12 +51,12 @@ export async function fetchPortfolioFromMongo(): Promise<PortfolioContent | null
 
     const { _id: _siteId, ...siteContent } = site;
 
-    return {
+    return normalizePortfolioMedia({
       site: siteContent,
       experience: experience.map(({ _id, ...rest }) => rest as ExperienceItem),
       projects: projects.map(({ _id, ...rest }) => rest as ProjectItem),
       source: 'mongodb',
-    };
+    });
   } catch (error) {
     console.error('[portfolio] MongoDB read failed; falling back to static content', error);
     return null;

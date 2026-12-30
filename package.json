@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "tsx scripts/auto-seed-once.ts && next build",
+    "build": "tsx scripts/auto-seed-once.ts && tsx scripts/repair-media-urls.ts && next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
