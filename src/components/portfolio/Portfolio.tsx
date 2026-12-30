@@ -151,8 +151,12 @@ export default function Portfolio({
           </p>
           <h1 id="hero-title">
             {hero.titleWords.map((word, i) => (
-              <span key={`${word}-${i}`} className="w">
-                <span style={{ '--wi': String(i) } as React.CSSProperties}>{word}</span>
+              <span key={`${word}-${i}`}>
+                {/* Space must sit outside .w — trailing whitespace inside
+                    overflow:hidden inline-blocks collapses, joining words. */}
+                <span className="w">
+                  <span style={{ '--wi': String(i) } as React.CSSProperties}>{word}</span>
+                </span>
                 {i < hero.titleWords.length - 1 ? ' ' : null}
               </span>
             ))}
