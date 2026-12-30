@@ -4,12 +4,16 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "tsx scripts/auto-seed-once.ts && next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/lib/**/*.test.ts scripts/lib/**/*.test.ts scripts/auto-seed-once.test.ts",
+    "seed:portfolio": "tsx scripts/seed-portfolio.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1198.0",
+    "@aws-sdk/s3-request-presigner": "^3.1198.0",
     "@google/generative-ai": "^0.21.0",
     "@next/third-parties": "^14.2.5",
     "@radix-ui/react-alert-dialog": "^1.0.5",
@@ -21,10 +25,10 @@
     "@radix-ui/react-tooltip": "^1.0.7",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
-    "firebase": "^10.11.1",
     "lucide-react": "^0.376.0",
+    "mongodb": "^8.0.0",
     "motion": "^11.17.0",
-    "next": "14.2.23",
+    "next": "^14.2.35",
     "react": "^18",
     "react-dom": "^18",
     "sharp": "^0.33.3",
@@ -38,9 +42,11 @@
     "@types/react-dom": "^18",
     "autoprefixer": "^10.0.1",
     "eslint": "^8",
-    "eslint-config-next": "14.1.0",
+    "eslint-config-next": "^14.2.35",
+    "mongodb-memory-server": "^12.1.0",
     "postcss": "^8",
     "tailwindcss": "^3.3.0",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }

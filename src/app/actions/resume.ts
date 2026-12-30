@@ -1,47 +1,16 @@
-'use server'
+'use server';
 
-import { firestore } from "@/utils/firebase";
-import { doc, arrayUnion, updateDoc } from "firebase/firestore";
-import { ExperienceCardProps } from "@/components/resume-generator/experience-card";
-import { revalidatePath } from "next/cache";
+import type { ExperienceCardProps } from '@/components/resume-generator/experience-card';
 
-const resumeRef = doc(firestore, "resume", "me");
-
-export async function addExperience(experience: Omit<ExperienceCardProps, "id">) {
-  try {
-    await updateDoc(resumeRef, {
-      experience: arrayUnion(experience)
-    });
-    revalidatePath('/resume')
-    return { success: true };
-  } catch (error) {
-    console.error("Error adding experience:", error);
-    return { success: false, error };
-  }
+/** Resume CMS was retired with Firebase; kept as no-ops for unused UI. */
+export async function addExperience(_experience: Omit<ExperienceCardProps, 'id'>) {
+  return { success: false, error: 'Resume CMS is disabled' };
 }
 
-export async function addProject(project: Omit<ExperienceCardProps, "id">) {
-  try {
-    await updateDoc(resumeRef, {
-      projects: arrayUnion(project)
-    });
-    revalidatePath('/resume')
-    return { success: true };
-  } catch (error) {
-    console.error("Error adding project:", error);
-    return { success: false, error };
-  }
+export async function addProject(_project: Omit<ExperienceCardProps, 'id'>) {
+  return { success: false, error: 'Resume CMS is disabled' };
 }
 
-export async function addSkill(skill: string) {
-  try {
-    await updateDoc(resumeRef, {
-      skills: arrayUnion(skill)
-    });
-    revalidatePath('/resume')
-    return { success: true };
-  } catch (error) {
-    console.error("Error adding skill:", error);
-    return { success: false, error };
-  }
-} 
+export async function addSkill(_skill: string) {
+  return { success: false, error: 'Resume CMS is disabled' };
+}
