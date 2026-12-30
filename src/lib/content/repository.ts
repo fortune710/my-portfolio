@@ -105,6 +105,20 @@ export async function upsertSiteContent(site: SiteContent): Promise<void> {
   );
 }
 
+/** Merge a partial site update onto the existing Mongo doc (or static seed). */
+export async function patchSiteContent(patch: Partial<SiteContent>): Promise<void> {
+  const db = await getDb();
+  const existing = await db.collection<SiteDoc>(COLLECTIONS.site).findOne({ _id: SITE_DOC_ID });
+  let base: SiteContent;
+  if (existing) {
+    const { _id: _ignored, ...rest } = existing;
+    base = rest as SiteContent;
+  } else {
+    base = getStaticPortfolioContent().site;
+  }
+  await upsertSiteContent({ ...base, ...patch });
+}
+
 export async function upsertExperience(items: ExperienceItem[]): Promise<void> {
   const db = await getDb();
   const col = db.collection(COLLECTIONS.experience);
@@ -115,6 +129,20 @@ export async function upsertExperience(items: ExperienceItem[]): Promise<void> {
       { upsert: true },
     );
   }
+}
+
+export async function upsertExperienceItem(item: ExperienceItem): Promise<void> {
+  const db = await getDb();
+  await db.collection(COLLECTIONS.experience).updateOne(
+    { id: item.id },
+    { $set: { ...item, updatedAt: new Date() } },
+    { upsert: true },
+  );
+}
+
+export async function deleteExperience(id: string): Promise<void> {
+  const db = await getDb();
+  await db.collection(COLLECTIONS.experience).deleteOne({ id });
 }
 
 export async function upsertProjects(items: ProjectItem[]): Promise<void> {

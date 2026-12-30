@@ -1,12 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { useRef } from 'react';
 
 import editProject from '@/app/actions/edit-project';
 import { useToast } from '@/components/ui/use-toast';
 import type { ProjectItem } from '@/lib/content/types';
 
-import { MediaUploadField } from '../media-upload';
+import { MediaUploadField } from '../../media-upload';
 
 export const EditPageForm = ({ project }: { project: ProjectItem }) => {
   const { toast } = useToast();
@@ -30,6 +31,9 @@ export const EditPageForm = ({ project }: { project: ProjectItem }) => {
 
   return (
     <form className="admin-form" action={handleForm} ref={formRef}>
+      <p className="admin-eyebrow">
+        <Link href="/admin/projects">← Projects</Link>
+      </p>
       <h1 className="admin-title">{project.title}</h1>
       <div className="admin-field">
         <label htmlFor="edit-title">Title</label>
